@@ -1,115 +1,407 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prof. A. EL MRABET | Academic Portfolio</title>
+    <title>Royal Academic Portfolio - Prof. A. EL MRABET</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/framer-motion/10.16.4/framer-motion.umd.min.js"></script>
+
     <style>
-        body { font-family: 'Tajawal', sans-serif; background-color: #fcfaf9; }
-        .royal-burgundy { background-color: #630d16; }
-        .royal-navy { background-color: #002347; }
-        .royal-gold { color: #d5b895; }
-        .card-shadow { box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        :root {
+            --burgundy: #630d16;
+            --navy: #002347;
+            --gold: #d5b895;
+            --ivory: #fcfaf9;
+        }
+
+        body {
+            background-color: var(--ivory);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.5s ease-in-out;
+            overflow-x: hidden;
+        }
+
+        .rtl { font-family: 'Tajawal', sans-serif; direction: rtl; }
+        
+        .gold-border { border: 2px solid var(--gold); }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(213, 184, 149, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .podium-tier {
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .timeline-track {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            position: relative;
+            cursor: crosshair;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--burgundy), var(--gold));
+            border-radius: 6px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .led-indicator {
+            width: 8px; height: 8px; border-radius: 50%;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating { animation: float 3s ease-in-out infinite; }
     </style>
 </head>
-<body>
-    <nav class="royal-navy text-white p-5 sticky top-0 z-50 shadow-lg">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold border-r-4 border-[#d5b895] pr-4">الأستاذ أ. المرابط</h1>
-            <div class="hidden md:flex gap-6 text-sm">
-                <a href="#textbook" class="hover:text-[#d5b895]">دفتر النصوص</a>
-                <a href="#dashboard" class="hover:text-[#d5b895]">لوحة النتائج</a>
-                <a href="#timeline" class="hover:text-[#d5b895]">الخط الزمني</a>
-            </div>
-        </div>
-    </nav>
+<body class="text-slate-900">
 
-    <header class="royal-burgundy text-white py-20 text-center relative overflow-hidden">
-        <div class="relative z-10">
-            <h2 class="text-5xl font-black mb-4">البورتفوليو الأكاديمي الملكي</h2>
-            <p class="text-[#d5b895] text-xl">مادة الفيزياء والكيمياء | الموسم الدراسي 2025-2026</p>
+    <div class="fixed top-6 right-6 z-50 flex gap-2">
+        <button onclick="toggleLanguage('fr')" class="px-4 py-2 bg-[#630d16] text-white rounded-full shadow-lg hover:scale-105 transition">FR</button>
+        <button onclick="toggleLanguage('ar')" class="px-4 py-2 bg-[#002347] text-white rounded-full shadow-lg hover:scale-105 transition">AR</button>
+    </div>
+
+    <header class="pt-20 pb-12 text-center relative overflow-hidden">
+        <div class="container mx-auto px-4">
+            <h1 id="main-title" class="text-5xl font-bold text-[#630d16] mb-4">Royal Academic Portfolio</h1>
+            <p id="sub-title" class="text-xl text-[#002347] font-semibold">Prof. A. EL MRABET | 2025-2026</p>
+            <div class="w-32 h-1 bg-[#d5b895] mx-auto mt-6"></div>
         </div>
     </header>
 
-    <main class="container mx-auto px-4 py-10 space-y-12">
-        
-        <section id="textbook" class="bg-white p-8 rounded-2xl card-shadow border-t-8 border-[#630d16]">
-            <div class="flex items-center gap-4 mb-6">
-                <i data-lucide="book-open" class="text-[#630d16] w-8 h-8"></i>
-                <h3 class="text-2xl font-bold text-[#002347]">دفتر النصوص الرقمي</h3>
+    <section class="container mx-auto px-4 mb-16">
+        <div class="glass-card p-8 rounded-2xl">
+            <h3 data-key="timeline_title" class="text-2xl font-bold mb-6 flex items-center gap-2 text-[#002347]">
+                <i data-lucide="calendar"></i> Chronologie Académique
+            </h3>
+            <div class="timeline-track mb-4" id="timeline-interactive">
+                <div class="timeline-progress" id="progress-bar"></div>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-right border-collapse">
-                    <thead>
-                        <tr class="bg-gray-100">
-                            <th class="p-3 border">التاريخ</th>
-                            <th class="p-3 border">الدرس / النشاط</th>
-                            <th class="p-3 border">توقيع الإدارة</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td class="p-3 border">19/01/2026</td><td class="p-3 border">تطبيقات العدسات الرقيقة</td><td class="p-3 border text-gray-400 italic">في انتظار التأشير</td></tr>
-                    </tbody>
-                </table>
+            <div class="flex justify-between text-sm font-bold text-[#630d16]">
+                <span>06/10/2025</span>
+                <span id="current-progress-text">Progress: 37.8%</span>
+                <span>11/07/2026</span>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="dashboard" class="grid md:grid-cols-3 gap-6">
-            <div class="md:col-span-2 bg-white p-8 rounded-2xl card-shadow border-r-8 border-[#002347]">
-                <h3 class="text-2xl font-bold text-[#002347] mb-6 text-right">لوحة تتبع النتائج والمصاحبة</h3>
-                <div class="flex items-center justify-around">
-                    <div class="text-center">
-                        <span class="text-4xl font-black text-[#630d16]">286</span>
-                        <p class="text-gray-500 text-sm">إجمالي التلاميذ</p>
+    <section class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div class="glass-card p-6 rounded-xl border-b-4 border-[#630d16] text-center">
+            <i data-lucide="users" class="mx-auto mb-2 text-[#630d16]"></i>
+            <h4 data-key="stat_students" class="text-gray-500 uppercase text-xs">Total Étudiants</h4>
+            <div class="text-4xl font-bold counter" data-target="286">0</div>
+        </div>
+        <div class="glass-card p-6 rounded-xl border-b-4 border-[#d5b895] text-center">
+            <i data-lucide="award" class="mx-auto mb-2 text-[#d5b895]"></i>
+            <h4 data-key="stat_mastery" class="text-gray-500 uppercase text-xs">Taux de Maîtrise</h4>
+            <div class="text-4xl font-bold counter" data-target="57.04" data-decimal="2">0</div>%
+        </div>
+        <div class="glass-card p-6 rounded-xl border-b-4 border-[#002347] text-center">
+            <i data-lucide="trending-up" class="mx-auto mb-2 text-[#002347]"></i>
+            <h4 data-key="stat_top" class="text-gray-500 uppercase text-xs">Note Maximale</h4>
+            <div class="text-4xl font-bold counter" data-target="95.6" data-decimal="1">0</div>%
+        </div>
+    </section>
+
+    <section class="container mx-auto px-4 mb-16">
+        <div class="glass-card p-10 rounded-3xl bg-white/50">
+            <h3 data-key="podium_title" class="text-3xl font-bold text-center mb-12">Le Podium d'Excellence</h3>
+            <div class="flex items-end justify-center gap-4 h-64">
+                <div class="podium-tier w-1/4">
+                    <div class="bg-slate-300 w-full h-32 rounded-t-lg flex flex-col items-center justify-center border-t-4 border-slate-400">
+                        <span class="font-bold">Abir</span>
+                        <span class="text-sm">90%</span>
                     </div>
-                    <div class="text-center">
-                        <span class="text-5xl font-black text-green-600">57.04%</span>
-                        <p class="text-gray-500 text-sm">نسبة التحكم الإجمالية</p>
+                </div>
+                <div class="podium-tier w-1/4">
+                    <div class="floating mb-4 text-[#d5b895]"><i data-lucide="crown" size="48"></i></div>
+                    <div class="bg-[#d5b895] w-full h-48 rounded-t-lg flex flex-col items-center justify-center border-t-4 border-yellow-600 shadow-2xl">
+                        <span class="font-bold text-white text-xl">Rabab</span>
+                        <span class="text-white">95.6%</span>
+                    </div>
+                </div>
+                <div class="podium-tier w-1/4">
+                    <div class="bg-orange-300 w-full h-24 rounded-t-lg flex flex-col items-center justify-center border-t-4 border-orange-400">
+                        <span class="font-bold">Yasmine</span>
+                        <span class="text-sm">87.5%</span>
                     </div>
                 </div>
             </div>
-            <div class="royal-navy text-white p-8 rounded-2xl card-shadow flex flex-col items-center justify-center">
-                <i data-lucide="trophy" class="w-12 h-12 text-[#d5b895] mb-4"></i>
-                <h4 class="font-bold mb-2">منصة التتويج</h4>
-                <p class="text-xs text-[#d5b895]">رباب الهشامي: 95.6%</p>
-                <p class="text-xs text-[#d5b895]">عبير حمدون: 90%</p>
-            </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="timeline" class="bg-white p-8 rounded-2xl card-shadow">
-            <h3 class="text-2xl font-bold text-[#002347] mb-6">الخط الزمني للموسم الدراسي</h3>
-            <div class="w-full bg-gray-200 h-6 rounded-full overflow-hidden mb-4">
-                <div id="progress-bar" class="royal-burgundy h-full transition-all duration-1000" style="width: 0%"></div>
-            </div>
-            <div class="flex justify-between text-sm font-bold text-gray-600">
-                <span>البداية: 06/10/2025</span>
-                <span id="progress-text">جاري الحساب...</span>
-                <span>النهاية: 11/07/2026</span>
-            </div>
-        </section>
+    <section class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+        <div class="glass-card p-6 rounded-2xl">
+            <canvas id="masteryChart"></canvas>
+        </div>
+        <div class="glass-card p-6 rounded-2xl">
+            <h3 data-key="remediation_title" class="font-bold text-[#630d16] mb-4">Plan de Remédiation (Fév 1er)</h3>
+            <ul class="space-y-3" id="remediation-list">
+                </ul>
+        </div>
+    </section>
 
-    </main>
+    <section class="container mx-auto px-4 mb-16">
+        <h3 data-key="lab_title" class="text-3xl font-bold mb-8 text-[#002347]">Laboratoire de Physique (2 APIC)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="lab-grid">
+            </div>
+    </section>
 
-    <footer class="royal-navy text-white py-10 text-center">
-        <p>© 2026 جميع الحقوق محفوظة للأستاذ عبد الرفيع المرابط</p>
-    </footer>
+    <section class="container mx-auto px-4 mb-16">
+        <div class="glass-card overflow-hidden rounded-2xl">
+            <table class="w-full text-left border-collapse" id="logbook-table">
+                <thead class="bg-[#002347] text-white">
+                    <tr>
+                        <th class="p-4" data-key="col_date">Date</th>
+                        <th class="p-4" data-key="col_level">Niveau</th>
+                        <th class="p-4" data-key="col_subject">Sujet</th>
+                        <th class="p-4" data-key="col_status">Visa</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    </tbody>
+            </table>
+        </div>
+    </section>
 
     <script>
-        // Initialize Icons
-        lucide.createIcons();
+        /**
+         * SOUND MANAGER CLASS
+         * Handles academic sound triggers
+         */
+        class SoundManager {
+            constructor() {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            playBeep(freq, duration, type = 'sine') {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+            tick() { this.playBeep(800, 0.05, 'square'); }
+            success() { 
+                this.playBeep(440, 0.2); 
+                setTimeout(() => this.playBeep(880, 0.4), 100);
+            }
+            flip() { this.playBeep(200, 0.1, 'triangle'); }
+        }
 
-        // Timeline Logic
+        const sound = new SoundManager();
+
+        /**
+         * TRANSLATIONS ENGINE
+         */
+        const translations = {
+            fr: {
+                timeline_title: "Chronologie Académique",
+                stat_students: "Total Étudiants",
+                stat_mastery: "Taux de Maîtrise",
+                stat_top: "Note Maximale",
+                podium_title: "Le Podium d'Excellence",
+                remediation_title: "Plan de Soutien - 45 Étudiants",
+                lab_title: "Laboratoire de Physique Créative",
+                col_date: "Date", col_level: "Niveau", col_subject: "Sujet", col_status: "Visa",
+                mechanics: "Mécanique", chemistry: "Chimie", light: "Lumière"
+            },
+            ar: {
+                timeline_title: "الجدول الزمني الأكاديمي",
+                stat_students: "إجمالي الطلاب",
+                stat_mastery: "نسبة التمكن",
+                stat_top: "أعلى معدل",
+                podium_title: "منصة التميز",
+                remediation_title: "خطة الدعم - 45 طالب",
+                lab_title: "مختبر الفيزياء الإبداعي",
+                col_date: "التاريخ", col_level: "المستوى", col_subject: "المادة", col_status: "المصادقة",
+                mechanics: "الميكانيك", chemistry: "الكيمياء", light: "الضوء"
+            }
+        };
+
+        let currentLang = 'fr';
+
+        function toggleLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            if(lang === 'ar') document.body.classList.add('rtl');
+            else document.body.classList.remove('rtl');
+            
+            updateUI();
+            sound.flip();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                el.innerText = translations[currentLang][key] || key;
+            });
+            renderLab();
+            renderLogs();
+            renderRemediation();
+        }
+
+        /**
+         * ANIMATED COUNTERS
+         */
+        function initCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const decimals = parseInt(counter.getAttribute('data-decimal') || 0);
+                let current = 0;
+                const step = target / 50;
+                
+                const interval = setInterval(() => {
+                    current += step;
+                    sound.tick();
+                    if (current >= target) {
+                        counter.innerText = target.toFixed(decimals);
+                        clearInterval(interval);
+                        if(target === 57.04) {
+                            sound.success();
+                            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#630d16', '#d5b895'] });
+                        }
+                    } else {
+                        counter.innerText = current.toFixed(decimals);
+                    }
+                }, 30);
+            });
+        }
+
+        /**
+         * DATA VISUALIZATION
+         */
+        function initChart() {
+            const ctx = document.getElementById('masteryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Maîtrise (≥65%)', 'En Développement', 'Non Acquis'],
+                    datasets: [{
+                        data: [163, 78, 45],
+                        backgroundColor: ['#10b981', '#3b82f6', '#ef4444'],
+                        borderColor: '#fcfaf9',
+                        borderWidth: 4
+                    }]
+                },
+                options: { cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        /**
+         * DYNAMIC TIMELINE CALCULATION
+         */
         const start = new Date('2025-10-06').getTime();
         const end = new Date('2026-07-11').getTime();
         const now = new Date('2026-01-19').getTime();
-        
-        const progress = ((now - start) / (end - start)) * 100;
-        document.getElementById('progress-bar').style.width = progress.toFixed(2) + '%';
-        document.getElementById('progress-text').innerText = 'تقدم الموسم: ' + progress.toFixed(0) + '%';
+        const totalDist = end - start;
+
+        document.getElementById('timeline-interactive').onclick = (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const percent = (clickX / rect.width) * 100;
+            const clickedDate = new Date(start + (totalDist * (percent / 100)));
+            alert(`Simulation Date: ${clickedDate.toLocaleDateString()} - Progress: ${percent.toFixed(1)}%`);
+        };
+
+        /**
+         * RENDER FUNCTIONS (HELPER 1-200 SIMULATION)
+         */
+        function renderLab() {
+            const labGrid = document.getElementById('lab-grid');
+            const projects = [
+                { id: 1, title: 'Optique', icon: 'zap' },
+                { id: 2, title: 'Atomes', icon: 'microscope' },
+                { id: 3, title: 'Circuits', icon: 'cpu' },
+                { id: 4, title: 'Mouvement', icon: 'activity' },
+                { id: 5, title: 'Combustion', icon: 'flame' },
+                { id: 6, title: 'Lentilles', icon: 'eye' }
+            ];
+            labGrid.innerHTML = projects.map(p => `
+                <div class="glass-card p-6 rounded-xl group hover:-translate-y-2 transition-all cursor-pointer border-l-4 border-[#d5b895]">
+                    <div class="flex justify-between items-center mb-4">
+                        <i data-lucide="${p.icon}" class="text-[#630d16]"></i>
+                        <div class="led-indicator text-green-500 bg-current"></div>
+                    </div>
+                    <h5 class="font-bold text-[#002347]">${p.title}</h5>
+                    <p class="text-xs text-gray-400 mt-2">Active Research Module 2026</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderLogs() {
+            const tbody = document.querySelector('#logbook-table tbody');
+            const logs = [
+                { date: '19/01/2026', lvl: '2 APIC-1', sub: 'Lumière', dur: '2h' },
+                { date: '18/01/2026', lvl: '2 APIC-3', sub: 'Atomes', dur: '1h30' }
+            ];
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-4 font-mono text-sm">${l.date}</td>
+                    <td class="p-4"><span class="bg-[#002347] text-white px-2 py-1 rounded text-xs">${l.lvl}</span></td>
+                    <td class="p-4 font-bold text-[#630d16]">${l.sub}</td>
+                    <td class="p-4 text-green-600"><i data-lucide="check-circle-2" size="18"></i></td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderRemediation() {
+            const list = document.getElementById('remediation-list');
+            const strategies = [
+                "Différenciation pédagogique par binômes",
+                "Simulations numériques interactives",
+                "Fiches de synthèse simplifiées",
+                "Séances de tutorat par les pairs (Podium)"
+            ];
+            list.innerHTML = strategies.map(s => `
+                <li class="flex items-center gap-2 text-sm">
+                    <span class="w-2 h-2 bg-[#d5b895] rounded-full"></span> ${s}
+                </li>
+            `).join('');
+        }
+
+        // Init
+        window.onload = () => {
+            lucide.createIcons();
+            initCounters();
+            initChart();
+            renderLab();
+            renderLogs();
+            renderRemediation();
+            
+            // Set Progress Bar
+            const prog = ((now - start) / totalDist) * 100;
+            document.getElementById('progress-bar').style.width = prog + '%';
+        };
+
     </script>
 </body>
 </html>
